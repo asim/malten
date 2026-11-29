@@ -29,7 +29,7 @@ async function request(path, data) {
   const response = await fetch("/session/" + path, {cache: "no-store", ...options});
   if (response.status === 204) return null;
   if (!response.ok) {
-    const error = new Error((await response.text()).trim() || "Couldn’t load this private reflection.");
+    const error = new Error((await response.text()).trim() || "Couldn’t load this private session.");
     error.status = response.status;
     error.posted = response.headers.get("X-Malten-Posted") === "1";
     throw error;
@@ -125,13 +125,13 @@ function render(data) {
   const end = new Date((data.ends_at || 0) * 1000);
   el("invitation").hidden = el("home").hidden = true;
   el("room").hidden = false;
-  el("title").textContent = "Private reflection";
+  el("title").textContent = "Private session";
   const states = {
     unconfirmed: "Your booking is saved in this browser. Check again to get the price.",
     pending: "Awaiting payment. Return here after checkout to confirm your booking.",
     paid: data.host ? "Payment confirmed. Start when everyone is ready." : "Your place is saved. The host will start the reflection.",
-    active: "This private reflection ends at " + end.toLocaleTimeString([], {hour: "2-digit", minute: "2-digit", timeZoneName: "short"}) + ".",
-    expired: "This private reflection has ended."
+    active: "This private session ends at " + end.toLocaleTimeString([], {hour: "2-digit", minute: "2-digit", timeZoneName: "short"}) + ".",
+    expired: "This private session has ended."
   };
   el("status").textContent = states[data.status];
   el("quote").hidden = !(data.host && data.amount && (pending || paid));
@@ -228,7 +228,7 @@ el("compose").onsubmit = event => {
 async function load() {
   const returned = params.get("session");
   if (room && invite) {
-    el("title").textContent = "Join a private reflection";
+    el("title").textContent = "Join a private session";
     el("status").textContent = "Claim your place in this browser. You can return here until the reflection ends.";
     el("invitation").hidden = false;
     return;

@@ -102,7 +102,7 @@ func (s *Store) append(r *room, m Message, aiSeat int) (Message, error) {
 	}
 	b := r.booking
 	if m.Parent != "" && !slices.ContainsFunc(b.Messages, func(p Message) bool { return p.ID == m.Parent }) {
-		return Message{}, clientError{409, "The original message is no longer in this private reflection."}
+		return Message{}, clientError{409, "The original message is no longer in this private session."}
 	}
 	if aiSeat >= 0 {
 		usage := make([]seatUsage, b.Participants)

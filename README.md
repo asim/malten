@@ -1,6 +1,6 @@
 # Malten
 
-A network for reflection
+A network for mental health and reflection
 
 ## Overview
 
@@ -12,8 +12,8 @@ Each stream holds up to 1,024 messages of 4,096 UTF-8 bytes each (4 MiB of messa
 
 ## Private sessions
 
-A private session gives you a room to work through an idea or a problem on your own or with others.
-Select Malten’s name on a reply or an `@malten` mention to open [Malten’s profile](https://malten.me/@malten) and choose **Book a private reflection**.
+Book time to work through an idea or a problem on your own or with others.
+Select Malten’s name on a reply or an `@malten` mention to open [Malten’s profile](https://malten.me/@malten) and choose **Book a private session**.
 
 ## Usage
 
