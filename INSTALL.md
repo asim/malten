@@ -48,7 +48,7 @@ Malten allows five free AI requests per network address per ten minutes, up to f
 
 Ordinary stream posts are limited to 15 per minute per network and reports to five. The scheduled daily reflection has its own publishing path. Paid rooms allow one AI question at a time and ten per participant per ten minutes, separately from the free allowance.
 
-### Enable paid private reflections
+### Enable paid private sessions
 
 In Mu, open **Edit agent → Mu Pay** for Malten. Enable payments and set the price
 per participant to `300` minor units, currency to `GBP`, duration to `60` minutes,
