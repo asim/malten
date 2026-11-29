@@ -167,7 +167,7 @@ function renderDailyReminder(body, message) {
     let commentary = verseCommentary(source);
     const details = document.createElement('details');
     const summary = document.createElement('summary');
-    summary.textContent = 'Explore the Islamic sources';
+    summary.textContent = 'Explore sources';
     details.append(summary);
     for (const reading of readings) {
         if (!reading.Text && reading.URL === message.Source) continue;
