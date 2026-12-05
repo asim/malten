@@ -23,11 +23,11 @@ function replyQuote(quote, parent, href) {
     return block;
 }
 
-function replyButton(select) {
+function replyButton(select, label = "Reply") {
     const button = document.createElement("button");
     button.className = "message-action";
     button.type = "button";
-    button.textContent = "Reply";
+    button.textContent = label;
     button.onclick = select;
     return button;
 }
