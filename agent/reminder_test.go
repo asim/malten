@@ -67,7 +67,7 @@ func TestDailyReflectionAndItsSources(t *testing.T) {
 			t.Fatalf("unexpected stream context: %s", raw)
 		}
 	}
-	ctx := readerRequest(m, "", nil, false).Context.Messages
+	ctx := readerRequest(m, "", nil).Context.Messages
 	if len(ctx) != 3 || ctx[0].Text != reflection || ctx[1].Text != dayURL || ctx[2].Author != "Readings from Reminder.dev" || !strings.Contains(ctx[2].Text, verseURL) {
 		t.Fatal("the reader's explanation did not distinguish the reflection from its source", ctx)
 	}
@@ -78,7 +78,7 @@ func TestOptionalPassageFitsReaderRequest(t *testing.T) {
 	m.Id, m.Source = "reminder-2026-11-26", "https://reminder.dev/daily/2026-11-26"
 	m.References = []server.Reference{{Title: "Qur’an passage", Text: strings.Repeat("&", 1400)}, {Title: "Hadith", Text: strings.Repeat("<", 1400)}}
 	question := strings.Repeat("a", server.MaxMessageSize)
-	req := readerRequest(m, question, nil, false)
+	req := readerRequest(m, question, nil)
 	wire, _ := json.Marshal(req)
 	if len(wire) > muRequestBytes || !strings.HasSuffix(req.Prompt, question) || req.Context.Messages[0].Text != m.Text {
 		t.Fatal("optional passage displaced the question or reflection")
@@ -197,7 +197,7 @@ func TestPublishOriginalDailyReflection(t *testing.T) {
 			t.Fatal("wrong post, attribution, sources or conversation", posts)
 		}
 		got := posts[0]
-		req := readerRequest(got, "Where did this come from?", nil, false)
+		req := readerRequest(got, "Where did this come from?", nil)
 		raw, _ := json.Marshal(req.Context)
 		for _, want := range []string{"Malten’s daily reflection", "Verse text", "Hadith text", "The Equitable One", "/daily/" + date} {
 			if !strings.Contains(string(raw), want) {
