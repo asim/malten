@@ -24,6 +24,7 @@ func (a *Agent) Ask(w http.ResponseWriter, r *http.Request) {
 	var input struct {
 		Stream, ID, Question string
 		Previous             *readerTurn
+		Reflect              bool
 	}
 	if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
 		var sizeError *http.MaxBytesError
@@ -59,7 +60,7 @@ func (a *Agent) Ask(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer finish()
-	req := readerRequest(messages[0], input.Question, input.Previous)
+	req := readerRequest(messages[0], input.Question, input.Previous, input.Reflect)
 	reply, err := a.ask(r.Context(), req)
 	if err != nil {
 		log.Printf("Mu reader question: %v", err)
@@ -80,7 +81,7 @@ func (a *Agent) Ask(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(map[string]string{"text": reply.Text})
 }
 
-func readerRequest(message *server.Message, question string, previous *readerTurn) muRequest {
+func readerRequest(message *server.Message, question string, previous *readerTurn, reflect bool) muRequest {
 	selected := contextMessage{Author: "Selected reflection", Text: message.Text}
 	if isDailyPost(message) {
 		selected.Author = dailyByline(message)
@@ -90,18 +91,27 @@ func readerRequest(message *server.Message, question string, previous *readerTur
 	if message.Source != "" {
 		req.Context.Messages = append(req.Context.Messages, contextMessage{Author: "Source of the selected reflection", Text: excerpt(message.Source, 640)})
 	}
-	if previous != nil && strings.TrimSpace(previous.Question) != "" && strings.TrimSpace(previous.Answer) != "" {
+	hasPrevious := previous != nil && strings.TrimSpace(previous.Question) != "" && strings.TrimSpace(previous.Answer) != ""
+	if hasPrevious {
 		req.Context.Messages = append(req.Context.Messages,
 			contextMessage{Author: "Previous reader question", Text: excerpt(previous.Question, 1200)},
 			contextMessage{Author: "Previous Malten answer", Text: excerpt(previous.Answer, server.MaxMessageSize)})
+	}
+	if reflect {
 		if question == "" {
-			question = "Explain your previous answer in more detail."
+			question = "Give me one gentle question to sit with."
 		}
+		req.Prompt = "Be a sounding board for the reader. Use the selected reflection as a starting point, not a lesson to explain. If they shared a thought, briefly help put it into words without assuming what they feel. Offer at most one open question. Give advice only if they ask. " + reflectionGuidance + "\n\n" + question
+	} else {
+		if question == "" {
+			if hasPrevious {
+				question = "Explain your previous answer in more detail."
+			} else {
+				question = "Explain this reflection in plain language."
+			}
+		}
+		req.Prompt = "Answer the reader about the selected reflection. " + reflectionGuidance + " Use relevant sources available to you when verification is needed and cite what you used.\n\n" + question
 	}
-	if question == "" {
-		question = "Explain this reflection in plain language."
-	}
-	req.Prompt = "Answer the reader about the selected reflection. " + reflectionGuidance + " Use relevant sources available to you when verification is needed and cite what you used.\n\n" + question
 	req.addReminderSources(message)
 	return req
 }

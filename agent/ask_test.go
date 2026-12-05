@@ -3,6 +3,7 @@ package agent
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -37,27 +38,36 @@ func TestAskAboutSelectedReflection(t *testing.T) {
 	}))
 	defer mu.Close()
 	a := &Agent{server: s, client: mu.Client(), endpoint: mu.URL + "/agent/malten", token: "test-token"}
-	for _, tc := range []struct {
+	for i, tc := range []struct {
 		name, question, wantPrompt string
 		selected                   *server.Message
 		previous                   *readerTurn
+		reflect                    bool
 	}{
-		{"default", "", "Explain this reflection in plain language.", post, nil},
-		{"daily reminder", "What does this passage mean?", "What does this passage mean?", daily, nil},
-		{"follow-up", "Can you give an example?", "Can you give an example?", post, &readerTurn{"First question", "First answer"}},
-		{"further explanation", "", "Explain your previous answer in more detail.", post, &readerTurn{"First question", "First answer"}},
+		{"default", "", "Explain this reflection in plain language.", post, nil, false},
+		{"daily reminder", "What does this passage mean?", "What does this passage mean?", daily, nil, false},
+		{"follow-up", "Can you give an example?", "Can you give an example?", post, &readerTurn{"First question", "First answer"}, false},
+		{"further explanation", "", "Explain your previous answer in more detail.", post, &readerTurn{"First question", "First answer"}, false},
+		{"first reflective question", "", "Give me one gentle question to sit with.", post, nil, true},
+		{"reflect on my thought", "I kept putting off watering my plants.", "I kept putting off watering my plants.", post, nil, true},
+		{"reflective follow-up", "", "Give me one gentle question to sit with.", post, &readerTurn{"First question", "First answer"}, true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			input, _ := json.Marshal(map[string]any{"stream": tc.selected.Stream, "id": tc.selected.Id, "question": tc.question, "previous": tc.previous})
+			input, _ := json.Marshal(map[string]any{"stream": tc.selected.Stream, "id": tc.selected.Id, "question": tc.question, "previous": tc.previous, "reflect": tc.reflect})
 			w := httptest.NewRecorder()
-			a.Ask(w, httptest.NewRequest(http.MethodPost, "/ask", bytes.NewReader(input)))
+			req := httptest.NewRequest(http.MethodPost, "/ask", bytes.NewReader(input))
+			req.RemoteAddr = fmt.Sprintf("192.0.2.%d:1234", i+1)
+			a.Ask(w, req)
 			if w.Code != http.StatusOK || strings.TrimSpace(w.Body.String()) != `{"text":"**An answer**"}` || w.Header().Get("Cache-Control") != "no-store" {
 				t.Fatalf("response: %d %s", w.Code, w.Body.String())
 			}
-			req := <-requests
-			ctx := req.Context.Messages
-			if req.Thread != "" || !strings.HasSuffix(req.Prompt, tc.wantPrompt) || len(ctx) == 0 || ctx[0].Text != tc.selected.Text {
-				t.Fatalf("incorrect selected context: %+v", req)
+			outbound := <-requests
+			if strings.Contains(outbound.Prompt, "Give advice only if they ask.") != tc.reflect {
+				t.Fatalf("wrong mode: %q", outbound.Prompt)
+			}
+			ctx := outbound.Context.Messages
+			if outbound.Thread != "" || !strings.HasSuffix(outbound.Prompt, tc.wantPrompt) || len(ctx) == 0 || ctx[0].Text != tc.selected.Text {
+				t.Fatalf("incorrect selected context: %+v", outbound)
 			}
 			switch {
 			case tc.previous != nil:

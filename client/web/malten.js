@@ -164,6 +164,9 @@ function renderDailyReminder(body, message) {
         body.append(reflection);
     }
 
+    const isDailyReflection = byMalten && message.Id.startsWith('reflection-');
+    if (isDailyReflection) body.append(askButton(message, '', 'reflect'));
+
     let commentary = verseCommentary(source);
     const details = document.createElement('details');
     const summary = document.createElement('summary');
@@ -285,8 +288,11 @@ function displayMessages(array, direction) {
         footer.appendChild(permalink);
         const actions = document.createElement('div');
         actions.className = 'message-actions';
-        actions.append(replyButton(() => streamReply.select(message.Id, streamQuote(message, message.Id))),
-            askButton(message, tafsirURL));
+        const publicReply = message.Stream === '_' || Object.hasOwn(streams, message.Stream);
+        actions.append(replyButton(() => streamReply.select(message.Id, streamQuote(message, message.Id)),
+            publicReply ? 'Reply publicly' : 'Reply in stream'));
+        const isDailyReflection = isReminder && message.Source === muMaltenProfile && message.Id.startsWith('reflection-');
+        actions.append(askButton(message, tafsirURL, isDailyReflection ? 'reading' : 'ask'));
         if (message.Reportable) actions.append(reportButton(message));
         footer.appendChild(actions);
         item.appendChild(footer);
@@ -642,6 +648,9 @@ function setObservers(count) {
 function setCurrent() {
     var current = document.getElementById('current');
     current.href = window.location.href;
+    const composerAudience = document.getElementById('composer-audience');
+    if (getStream() === '_') composerAudience.textContent = 'Anyone can read what you post on Home.';
+    else composerAudience.textContent = 'Anyone who opens this stream can read what you post.';
 
     if (window.location.hash.length > 0) {
         current.text = window.location.hash.replace('#', '');
@@ -754,17 +763,17 @@ function reportButton(message) {
     return button;
 }
 
-function askButton(message, tafsirURL) {
+function askButton(message, tafsirURL, mode) {
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 'message-action';
-    button.textContent = 'Ask Malten';
+    button.className = mode === 'reflect' ? 'reflect-action' : 'message-action';
+    button.textContent = mode === 'reflect' ? 'Reflect on this' : mode === 'reading' ? 'Ask about the reading' : 'Ask Malten';
     button.setAttribute('aria-haspopup', 'dialog');
-    button.onclick = () => openAsk(message, tafsirURL);
+    button.onclick = () => openAsk(message, tafsirURL, mode);
     return button;
 }
 
-function openAsk(message, tafsirURL) {
+function openAsk(message, tafsirURL, mode) {
     const dialog = document.getElementById('ask-malten');
     dialog.dataset.message = message.Id;
     const form = document.getElementById('ask-form');
@@ -773,6 +782,10 @@ function openAsk(message, tafsirURL) {
     const status = document.getElementById('ask-status');
     const turns = document.getElementById('ask-turns');
     const tafsir = document.getElementById('ask-tafsir');
+    const reflecting = mode === 'reflect';
+    document.getElementById('ask-title').textContent = reflecting ? 'Reflect with Malten' : 'Ask Malten';
+    document.getElementById('ask-label').textContent = reflecting ? 'What did this bring up for you?' : 'Your question (optional)';
+    question.placeholder = reflecting ? 'A thought, a feeling, or just a few words' : 'What would you like to understand?';
     if (activeAsk) activeAsk.abort();
     const controller = new AbortController();
     activeAsk = controller;
@@ -789,10 +802,12 @@ function openAsk(message, tafsirURL) {
     form.reset();
     submit.disabled = false;
     question.oninput = function() {
-        const explainLabel = previous ? 'Explain further' : 'Explain this';
-        submit.textContent = question.value.trim() ? 'Ask' : explainLabel;
+        const emptyLabel = reflecting
+            ? (previous ? 'Ask another question' : 'Give me a question to sit with')
+            : (previous ? 'Explain further' : 'Explain this');
+        submit.textContent = question.value.trim() ? (reflecting ? 'Send to Malten' : 'Ask') : emptyLabel;
         question.setCustomValidity(utf8.encode(question.value.trim()).length > maxMessageBytes
-            ? 'Your question exceeds 4,096 bytes.' : '');
+            ? 'Your message exceeds 4,096 bytes.' : '');
     };
     question.oninput();
 
@@ -817,7 +832,7 @@ function openAsk(message, tafsirURL) {
             const response = await fetch('/ask', {
                 method: 'POST',
                 headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({stream: message.Stream, id: message.Id, question: prompt, previous}),
+                body: JSON.stringify({stream: message.Stream, id: message.Id, question: prompt, previous, reflect: reflecting}),
                 signal: controller.signal
             });
             if (!response.ok) {

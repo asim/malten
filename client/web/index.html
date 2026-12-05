@@ -4,7 +4,7 @@
     <meta http-equiv="content-language" content="en">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Home</title>
-    <link rel="stylesheet" type="text/css" href="malten.css?v=moderation1">
+    <link rel="stylesheet" type="text/css" href="malten.css?v=daily-reflect">
     <link rel="stylesheet" href="/replies.css">
     <link rel="canonical" href="https://malten.me" />
     <link rel="manifest" href="/manifest.webmanifest">
@@ -65,9 +65,9 @@
         <a id="ask-tafsir" hidden>Read verse commentary on Reminder.dev</a>
         <div id="ask-turns" role="log" aria-label="Answers from Malten"></div>
         <form id="ask-form">
-          <label for="ask-question">Your question (optional)</label>
-          <textarea id="ask-question" name="question" rows="2" placeholder="What would you like to understand?"></textarea>
-          <small>Only you see this exchange in Malten.</small>
+          <label for="ask-question" id="ask-label">Your question (optional)</label>
+          <textarea id="ask-question" name="question" rows="2" aria-describedby="ask-audience" placeholder="What would you like to understand?"></textarea>
+          <small id="ask-audience">What you send goes to Malten’s AI, not to the stream.</small>
           <button type="submit">Explain this</button>
         </form>
         <p id="ask-status" role="status"></p>
@@ -78,10 +78,11 @@
             <div class="reply-preview"></div>
             <button type="button" aria-label="Cancel reply">Cancel</button>
           </div>
-          <textarea id="prompt" name="message" rows="1" placeholder="What’s on your mind?" aria-describedby="chars" aria-label="What’s on your mind?" autocomplete="off"></textarea>
+          <textarea id="prompt" name="message" rows="1" placeholder="What’s on your mind?" aria-describedby="composer-audience chars" aria-label="What’s on your mind?" autocomplete="off"></textarea>
+          <small id="composer-audience">Anyone can read what you post on Home.</small>
           <input id="stream" name="stream" type="hidden">
 	  <div id="controls">
-            <button id="send" type="submit">Send</button>
+            <button id="send" type="submit">Post</button>
             <button id="speak" type="button">Talk</button>
 	    <span id="words" role="status"></span>
             <span id="chars" role="status"></span>
@@ -96,8 +97,8 @@
     <script src="//ajax.googleapis.com/ajax/libs/jquery/2.1.3/jquery.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/markdown-it@14.1.0/dist/markdown-it.min.js" integrity="sha384-wLhprpjsmjc/XYIcF+LpMxd8yS1gss6jhevOp6F6zhiIoFK6AmHtm4bGKtehTani" crossorigin="anonymous"></script>
     <script src="/profile-links.js"></script>
-    <script src="/replies.js"></script>
-    <script src="malten.js?v=reflection-sources"></script>
+    <script src="/replies.js?v=reply-label"></script>
+    <script src="malten.js?v=daily-reflect"></script>
     <script type="text/javascript">
 	$(document).ready(function() {
             setCurrent();
