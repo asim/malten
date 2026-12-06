@@ -108,7 +108,10 @@ function showMessages(messages) {
     linkMaltenMentions(text);
     li.id = "message-" + m.id;
     li.append(name, time);
-    if (m.parent) li.append(replyQuote(quote(byID.get(m.parent)), m.parent, "#message-" + m.parent));
+    if (m.parent) {
+      const preview = replyQuote(quote(byID.get(m.parent)), m.parent, "#message-" + m.parent);
+      if (preview) li.append(preview);
+    }
     li.append(text, replyButton(() => roomReply.select(m.id, quote(m))));
     return li;
   }));

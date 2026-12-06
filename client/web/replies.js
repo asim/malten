@@ -1,12 +1,9 @@
 "use strict";
 
 function replyQuote(quote, parent, href) {
+    if (!quote || (quote.expires && quote.expires <= Date.now())) return null;
     const block = document.createElement("blockquote");
     block.className = "reply-quote";
-    if (!quote || (quote.expires && quote.expires <= Date.now())) {
-        block.textContent = "Original reflection is no longer available.";
-        return block;
-    }
     block.dataset.parent = parent;
     if (quote.expires) block.dataset.expires = quote.expires;
     const content = document.createElement(href ? "a" : "div");
@@ -40,6 +37,9 @@ function replyComposer(panel, textarea) {
         preview.replaceChildren();
         panel.hidden = true;
     }
+    function unavailable() {
+        preview.textContent = "Original reflection is no longer available.";
+    }
     panel.querySelector("button").onclick = () => {
         clear();
         textarea.focus();
@@ -48,12 +48,14 @@ function replyComposer(panel, textarea) {
         get parent() { return parent; },
         select(id, quote) {
             parent = id;
-            preview.replaceChildren(replyQuote(quote, id));
+            const block = replyQuote(quote, id);
+            if (block) preview.replaceChildren(block);
+            else unavailable();
             panel.hidden = false;
             textarea.focus();
             panel.scrollIntoView({block: "nearest"});
         },
-        unavailable() { preview.replaceChildren(replyQuote(null)); },
+        unavailable,
         clear
     };
 }
