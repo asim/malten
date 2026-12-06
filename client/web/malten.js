@@ -87,7 +87,7 @@ function clipMessages() {
         const id = list.lastElementChild.dataset.id;
         delete seen[id];
         list.lastElementChild.remove();
-        document.querySelectorAll('.reply-quote[data-parent="' + CSS.escape(id) + '"]').forEach(quote => quote.replaceWith(replyQuote(null)));
+        document.querySelectorAll('#messages .reply-quote[data-parent="' + CSS.escape(id) + '"]').forEach(quote => quote.remove());
     }
 };
 
@@ -242,7 +242,8 @@ function displayMessages(array, direction) {
         }
         const message = array[i];
         if (message.Parent) {
-            item.appendChild(replyQuote(streamQuote(message.Quote, message.Parent), message.Parent, messageLink(message.Parent)));
+            const quote = replyQuote(streamQuote(message.Quote, message.Parent), message.Parent, messageLink(message.Parent));
+            if (quote) item.appendChild(quote);
         }
         linkMaltenMentions(d2);
         item.appendChild(d2);
@@ -552,7 +553,9 @@ function pollMessages() {
         }
     });
     document.querySelectorAll('.reply-quote[data-expires]').forEach(function(quote) {
-        if (Number(quote.dataset.expires) <= now) quote.replaceWith(replyQuote(null));
+        if (Number(quote.dataset.expires) > now) return;
+        if (quote.closest(".reply-preview")) streamReply?.unavailable();
+        else quote.remove();
     });
     if (typing == false) {
         loadMessages();
@@ -620,7 +623,7 @@ function processEvent(stream, event) {
         const id = ev.Parent;
         seen[id] = true;
         document.getElementById('message-' + id)?.remove();
-        document.querySelectorAll('.reply-quote[data-parent="' + CSS.escape(id) + '"]').forEach(q => q.replaceWith(replyQuote(null)));
+        document.querySelectorAll('#messages .reply-quote[data-parent="' + CSS.escape(id) + '"]').forEach(q => q.remove());
         if (streamReply?.parent === id) streamReply.clear();
         for (const name of ['report', 'ask-malten']) {
             const dialog = document.getElementById(name);
