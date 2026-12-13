@@ -435,6 +435,30 @@ function loadListeners() {
     document.getElementById('open-join').onclick = function() { dialog.showModal(); showPublicStreams(); };
     document.getElementById('close-join').onclick = function() { dialog.close(); };
 
+    const createDialog = document.getElementById('new-stream');
+    const createForm = document.getElementById('create-stream');
+    const createStatus = document.getElementById('create-stream-status');
+    const createButton = createForm.querySelector('button[type="submit"]');
+    document.getElementById('open-new').onclick = () => createDialog.showModal();
+    document.getElementById('close-new').onclick = () => createDialog.close();
+    createForm.onsubmit = event => {
+        event.preventDefault();
+        if (createButton.disabled) return;
+        createButton.disabled = true;
+        createStatus.textContent = '';
+        $.post(streamUrl, {stream: createForm.elements.stream.value})
+            .done(data => {
+                createForm.reset();
+                createStatus.textContent = 'Stream created.';
+                if (!createDialog.open) return;
+                createDialog.close();
+                window.location.hash = data.stream;
+                createStatus.textContent = '';
+            })
+            .fail(() => { createStatus.textContent = 'Could not create stream. Try a different name.'; })
+            .always(() => { createButton.disabled = false; });
+    };
+
     window.addEventListener("beforeunload", function(e) {
         if (source != undefined) {
             source.close;

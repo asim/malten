@@ -4,7 +4,7 @@
     <meta http-equiv="content-language" content="en">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Home</title>
-    <link rel="stylesheet" type="text/css" href="malten.css?v=simple-actions">
+    <link rel="stylesheet" type="text/css" href="malten.css?v=stream-menu">
     <link rel="stylesheet" href="/replies.css">
     <link rel="canonical" href="https://malten.me" />
     <link rel="manifest" href="/manifest.webmanifest">
@@ -21,10 +21,22 @@
         </div>
         <nav id="nav" aria-label="Stream actions">
           <a href="/">Home</a>
-          <a href="/new">New</a>
+          <button id="open-new" type="button" aria-haspopup="dialog">New</button>
           <button id="open-join" type="button" aria-haspopup="dialog">Join</button>
         </nav>
       </header>
+      <dialog id="new-stream" class="stream-dialog" aria-labelledby="new-title">
+        <header><h2 id="new-title">Create a stream</h2>
+          <button id="close-new" type="button" aria-label="Close">×</button>
+        </header>
+        <form id="create-stream">
+          <label for="stream-name">Public stream name</label>
+          <input id="stream-name" name="stream" required autofocus maxlength="48" pattern="[a-zA-Z0-9_\-]{1,48}" title="Use letters, numbers, hyphens or underscores">
+          <button type="submit">Create stream</button>
+          <span id="create-stream-status" role="status"></span>
+        </form>
+        <p><a href="/session">Create a private session</a></p>
+      </dialog>
       <dialog id="join" class="stream-dialog" aria-labelledby="join-title">
         <header><h2 id="join-title">Join a stream</h2>
           <button id="close-join" type="button" aria-label="Close">×</button>
@@ -39,7 +51,7 @@
           <input id="gstream" name="gstream" required autofocus>
           <button type="submit">Join</button>
         </form>
-        <p><a href="/session">Book a private session</a></p>
+        <p>To join a private session, open your invite link.</p>
       </dialog>
       <dialog id="report" class="stream-dialog" aria-labelledby="report-title">
         <header><h2 id="report-title">Report reflection</h2>
@@ -98,7 +110,7 @@
     <script src="https://cdn.jsdelivr.net/npm/markdown-it@14.1.0/dist/markdown-it.min.js" integrity="sha384-wLhprpjsmjc/XYIcF+LpMxd8yS1gss6jhevOp6F6zhiIoFK6AmHtm4bGKtehTani" crossorigin="anonymous"></script>
     <script src="/profile-links.js"></script>
     <script src="/replies.js?v=reply-preview"></script>
-    <script src="malten.js?v=reply-preview"></script>
+    <script src="malten.js?v=stream-menu"></script>
     <script type="text/javascript">
 	$(document).ready(function() {
             setCurrent();
